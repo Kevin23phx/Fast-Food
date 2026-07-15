@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fast Food - QR Codes</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="qr-container">
+    <div class="qr-header">
+      <h1>QR Codes - Fast Food</h1>
+      <p>Imprimez et placez chaque QR code sur la table correspondante</p>
+    </div>
+
+    <div class="qr-grid" id="qrGrid">
+      <p style="text-align:center;color:#999;">Chargement des QR codes...</p>
+    </div>
+  </div>
+
+  <script>
+    async function chargerQRCodes() {
+      const grid = document.getElementById('qrGrid');
+
+      try {
+        const res = await fetch('/api/qrcodes');
+        const qrcodes = await res.json();
+
+        grid.innerHTML = qrcodes.map(qr => {
+          const isEmporter = qr.table === null;
+          return `
+            <div class="qr-card ${isEmporter ? 'emporter-card-qr' : ''}">
+              <h3>${isEmporter ? 'Comptoir - Emporter' : 'Table ' + qr.table}</h3>
+              <img src="${qr.qr}" alt="QR Code ${qr.label}">
+              <br>
+              <button class="btn-imprimer" onclick="window.print()">Imprimer</button>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        grid.innerHTML = '<p style="color:red;">Erreur de chargement</p>';
+      }
+    }
+
+    chargerQRCodes();
+  </script>
+</body>
+</html>

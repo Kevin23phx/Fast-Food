@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fast Food - Accueil</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .hero-slideshow {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+
+    .hero-slide.active {
+      opacity: 1;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.45) 0%,
+        rgba(0,0,0,0.6) 50%,
+        rgba(0,0,0,0.8) 100%
+      );
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 30px 20px;
+      max-width: 480px;
+      width: 100%;
+    }
+
+    .hero-logo {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 16px;
+      border: 3px solid rgba(255,255,255,0.3);
+      box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+    }
+
+    .hero-title {
+      font-size: 42px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 6px;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+    }
+
+    .hero-tagline {
+      font-size: 16px;
+      opacity: 0.9;
+      margin-bottom: 36px;
+      font-weight: 300;
+      letter-spacing: 1px;
+    }
+
+    .scan-section {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 30px 24px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .scan-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.15);
+      border-radius: 16px;
+    }
+
+    .scan-icon svg {
+      width: 36px;
+      height: 36px;
+      fill: #fff;
+    }
+
+    .scan-section h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .scan-section p {
+      font-size: 14px;
+      opacity: 0.8;
+      line-height: 1.6;
+      margin-bottom: 0;
+    }
+
+    .scan-steps {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .scan-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--rouge);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .hero-footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 20px;
+      opacity: 0.5;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="hero-slideshow">
+      <div class="hero-slide active" style="background-image: url('/img/hero1.jpeg')"></div>
+      <div class="hero-slide" style="background-image: url('/img/hero2.jpeg')"></div>
+    </div>
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <img src="/img/Logo.jpeg" alt="Fast Food" class="hero-logo">
+      <h1 class="hero-title">Fast Food</h1>
+      <p class="hero-tagline">Restaurant &middot; Bar &middot; Terrasse</p>
+
+      <div class="scan-section">
+        <div class="scan-icon">
+          <svg viewBox="0 0 24 24"><path d="M3 11h2V9H3v2zm0 4h2v-2H3v2zm0-8h2V5H3v2zm4 8h14v-2H7v2zm0-4h14v-2H7v2zm0-6v2h14V5H7zM3 19h2v-2H3v2z"/></svg>
+        </div>
+        <h2>Passez votre commande</h2>
+        <p>Commandez directement depuis votre table ou en emporter</p>
+
+        <div class="scan-steps">
+          <div class="scan-step">
+            <span class="step-num">1</span>
+            <span>Scannez le QR code sur votre table</span>
+          </div>
+          <div class="scan-step">
+            <span class="step-num">2</span>
+            <span>Choisissez vos plats et boissons</span>
+          </div>
+          <div class="scan-step">
+            <span class="step-num">3</span>
+            <span>Validez et on s'occupe du reste !</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-footer">
+      Fast Food &copy; 2024 &mdash; Tous droits r&eacute;serv&eacute;s
+    </div>
+  </div>
+
+  <script>
+    // Diaporama d'images
+    const slides = document.querySelectorAll('.hero-slide');
+    let current = 0;
+    setInterval(() => {
+      slides[current].classList.remove('active');
+      current = (current + 1) % slides.length;
+      slides[current].classList.add('active');
+    }, 4500);
+  </script>
+</body>
+</html>

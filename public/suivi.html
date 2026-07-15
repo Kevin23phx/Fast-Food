@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suivi commande</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #222; margin: 0; }
+  .wrap { max-width: 500px; margin: 0 auto; padding: 30px 20px; }
+  .card { background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  h1 { text-align: center; color: #c0392b; }
+  .statut { text-align: center; font-size: 22px; font-weight: 700; padding: 20px; border-radius: 10px; margin: 16px 0; }
+  .s-nouvelle { background: #fdecea; color: #c0392b; }
+  .s-en_preparation { background: #fef5e7; color: #b9770e; }
+  .s-prete { background: #eafaf1; color: #27ae60; }
+  .s-terminee, .s-remise { background: #ecf0f1; color: #555; }
+  ul { padding-left: 20px; }
+  .total { font-weight: 700; text-align: right; margin-top: 10px; }
+</style>
+</head><body>
+<div class="wrap">
+  <div class="card">
+    <h1 id="num">Commande</h1>
+    <div class="statut" id="statut">Chargement…</div>
+    <div id="detail"></div>
+  </div>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const id = parseInt(location.pathname.split('/').pop(), 10);
+const token = new URLSearchParams(location.search).get('t') || '';
+const LABELS = {
+  nouvelle: 'Commande reçue',
+  en_preparation: 'En préparation',
+  prete: 'Prête !',
+  terminee: 'Terminée',
+  remise: 'Remise',
+};
+function fmt(n) { return (n||0).toLocaleString('fr-FR') + ' F'; }
+function escape(s) { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
+function render(c) {
+  document.getElementById('num').textContent = '#' + String(c.id).padStart(3,'0');
+  const st = document.getElementById('statut');
+  st.textContent = LABELS[c.statut] || c.statut;
+  st.className = 'statut s-' + c.statut;
+  document.getElementById('detail').innerHTML = `
+    <div>${c.mode === 'emporter' ? 'À emporter' : 'Table ' + c.table}${c.client ? ' — ' + escape(c.client) : ''}</div>
+    <ul>${c.items.map(i => `<li>${i.quantite}× ${escape(i.nom)} — ${fmt(i.prix * i.quantite)}</li>`).join('')}</ul>
+    <div class="total">Total : ${fmt(c.total)}</div>
+  `;
+}
+async function load() {
+  const res = await fetch('/api/commande/' + id + '?t=' + encodeURIComponent(token));
+  if (!res.ok) { document.getElementById('statut').textContent = 'Commande introuvable'; return; }
+  render(await res.json());
+}
+load();
+const socket = io();
+socket.on('connect', () => {
+  socket.emit('join-order', { id, token });
+});
+socket.on('maj-commande', (c) => { if (c.id === id) render(c); });
+</script>
+</body></html>

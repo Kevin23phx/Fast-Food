@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuisine — PIN</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0; background: #1a1a1a; color: #fff; display: flex; align-items: center; justify-content: center; min-height: 100vh; user-select: none; }
+  .wrap { text-align: center; padding: 20px; }
+  h1 { margin: 0 0 8px; font-size: 28px; }
+  p { color: #aaa; margin: 0 0 24px; font-size: 14px; }
+  .display { font-size: 44px; letter-spacing: 20px; margin: 20px 0 24px; height: 56px; padding-left: 20px; min-width: 200px; }
+  .dot-empty { color: #444; }
+  .pad { display: grid; grid-template-columns: repeat(3, 90px); gap: 14px; justify-content: center; }
+  .pad button {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: #333; color: #fff; border: 0;
+    font-size: 28px; font-weight: 600; cursor: pointer;
+    transition: background .15s;
+  }
+  .pad button:active { background: #c0392b; }
+  .pad button.wide { grid-column: span 1; background: #555; font-size: 16px; }
+  .err { color: #e74c3c; min-height: 22px; margin-top: 16px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Cuisine</h1>
+  <p>Entrez le PIN à 4 chiffres</p>
+  <div class="display" id="disp"></div>
+  <div class="pad">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button class="wide" data-k="clr">C</button>
+    <button data-k="0">0</button>
+    <button class="wide" data-k="ok">OK</button>
+  </div>
+  <div class="err" id="err"></div>
+</div>
+<script>
+let pin = '';
+const disp = document.getElementById('disp');
+const err = document.getElementById('err');
+function render() {
+  disp.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const s = document.createElement('span');
+    s.textContent = pin[i] ? '•' : '·';
+    if (!pin[i]) s.className = 'dot-empty';
+    disp.appendChild(s);
+  }
+}
+render();
+async function submit() {
+  if (pin.length !== 4) return;
+  err.textContent = '';
+  const res = await fetch('/api/cuisine/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pin }),
+  });
+  if (res.ok) location.href = '/cuisine';
+  else { err.textContent = 'PIN invalide'; pin = ''; render(); }
+}
+document.querySelector('.pad').addEventListener('click', (e) => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  const k = btn.dataset.k;
+  if (k === 'clr') { pin = ''; err.textContent = ''; render(); }
+  else if (k === 'ok') submit();
+  else if (pin.length < 4) { pin += k; render(); if (pin.length === 4) submit(); }
+});
+document.addEventListener('keydown', (e) => {
+  if (/^[0-9]$/.test(e.key) && pin.length < 4) { pin += e.key; render(); if (pin.length === 4) submit(); }
+  else if (e.key === 'Backspace') { pin = pin.slice(0, -1); render(); }
+  else if (e.key === 'Enter') submit();
+});
+</script>
+</body></html>

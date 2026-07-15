@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — QR Codes</title>
+<link rel="stylesheet" href="/css/admin.css">
+</head><body>
+<main>
+  <h2>QR Codes</h2>
+  <div class="card">
+    <h3>Configuration</h3>
+    <form id="settingsForm" class="row" style="align-items:center;gap:10px">
+      <label for="nTables">Nombre de tables :</label>
+      <input type="number" id="nTables" min="1" max="500" style="width:90px">
+      <button class="btn" type="submit">Enregistrer</button>
+      <span id="settingsMsg" style="color:#2ecc71"></span>
+    </form>
+  </div>
+  <div class="card">
+    <h3>Impression</h3>
+    <div class="row">
+      <a class="btn" href="/api/qrcodes/pdf" target="_blank">Télécharger planche tables (A4)</a>
+      <a class="btn secondary" href="/api/qrcodes/pdf/emporter" target="_blank">QR comptoir Emporter (A5)</a>
+    </div>
+  </div>
+  <div class="card">
+    <h3>QR Code Comptoir — Emporter</h3>
+    <div id="emporter"></div>
+  </div>
+  <div class="card">
+    <h3>QR Codes Tables</h3>
+    <div class="grid-qr" id="tables"></div>
+  </div>
+</main>
+<script type="module">
+import { renderNav, escape, api } from '/js/admin.js';
+renderNav('qrcodes');
+
+const nInput = document.getElementById('nTables');
+const msg = document.getElementById('settingsMsg');
+async function loadSettings() {
+  const s = await api('/settings');
+  nInput.value = s.nombreTables;
+}
+document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  msg.textContent = '';
+  msg.style.color = '#2ecc71';
+  try {
+    await api('/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombreTables: parseInt(nInput.value, 10) }),
+    });
+    msg.textContent = 'Enregistré';
+    load();
+  } catch (err) {
+    msg.style.color = '#e74c3c';
+    msg.textContent = err.message || 'Erreur';
+  }
+});
+loadSettings();
+
+async function load() {
+  const res = await fetch('/api/qrcodes');
+  const data = await res.json();
+  const emporter = data.find(d => d.table === null);
+  const tables = data.filter(d => d.table !== null);
+  document.getElementById('emporter').innerHTML = `
+    <div class="qr-card" style="max-width:260px">
+      <h4>${escape(emporter.label)}</h4>
+      <img src="${emporter.qr}">
+      <div style="font-size:11px;color:#666">${escape(emporter.url)}</div>
+    </div>`;
+  document.getElementById('tables').innerHTML = tables.map(t => `
+    <div class="qr-card">
+      <h4>${escape(t.label)}</h4>
+      <img src="${t.qr}">
+      <a class="btn small" href="/api/qrcodes/pdf/${t.table}" target="_blank">PDF</a>
+    </div>`).join('');
+}
+load();
+</script>
+</body></html>

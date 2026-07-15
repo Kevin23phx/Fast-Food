@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — Menu</title>
+<link rel="stylesheet" href="/css/admin.css">
+<style>
+  .row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+  .card { margin-bottom: 20px; padding: 15px; background: #fff; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid #eee; }
+  input[type="file"] { font-size: 11px; }
+</style>
+</head><body>
+<main>
+  <h2>Gestion du menu</h2>
+  
+  <div class="card">
+    <h3>Nouvelle catégorie</h3>
+    <form id="fCat" class="row">
+      <div style="display:flex; flex-direction:column; gap:4px;">
+        <input id="cSlug" placeholder="slug (ex: desserts)" required>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:4px;">
+        <input id="cNom" placeholder="Nom" required>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:4px;">
+        <input id="cOrdre" type="number" placeholder="Ordre" value="99" style="width:80px">
+      </div>
+      <div style="display:flex; flex-direction:column; gap:4px;">
+        <label style="font-size:11px; color:#666;">Image de catégorie</label>
+        <input id="cImg" type="file" accept="image/*">
+      </div>
+      <button class="btn small" type="submit">Ajouter</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Catégories</h3>
+    <table id="tblCat">
+      <thead><tr><th>Slug</th><th>Nom</th><th>Ordre</th><th>Image</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Nouvel article</h3>
+    <form id="fArt" class="row">
+      <select id="aCat" required></select>
+      <input id="aNom" placeholder="Nom" required>
+      <input id="aPrix" type="number" placeholder="Prix (F)" required style="width:120px">
+      <input id="aDesc" placeholder="Description" style="flex:1">
+      <button class="btn small" type="submit">Ajouter</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Articles</h3>
+    <table id="tbl">
+      <thead><tr><th>Catégorie</th><th>Nom</th><th>Prix</th><th>Description</th><th>Dispo</th><th>Ordre</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</main>
+
+<script type="module">
+import { renderNav, api, fmtPrix, escape } from '/js/admin.js';
+renderNav('menu');
+
+let cats = [];
+async function refresh() {
+  const data = await api('/menu');
+  cats = data.categories;
+  
+  // Update categories dropdown
+  const sel = document.getElementById('aCat');
+  sel.innerHTML = cats.map(c => `<option value="${c.id}">${escape(c.nom)}</option>`).join('');
+  
+  // Update categories table
+  const tbCat = document.querySelector('#tblCat tbody');
+  tbCat.innerHTML = cats.map(c => `
+    <tr data-id="${c.id}">
+      <td>${c.slug}</td>
+      <td><input value="${escape(c.nom)}" data-f="nom"></td>
+      <td><input type="number" value="${c.ordre}" data-f="ordre" style="width:60px"></td>
+      <td>
+        <div style="display:flex; align-items:center; gap:5px;">
+          ${c.image ? `<img src="/img/${c.image}" style="height:30px; border-radius:4px;">` : '<span style="color:#999;font-size:11px;">Pas d\'image</span>'}
+          <input type="file" accept="image/*" data-f="image-file" style="width:150px">
+        </div>
+      </td>
+      <td>
+        <button class="btn small" data-act="save-cat">💾</button>
+        <button class="btn small secondary" data-act="del-cat">✕</button>
+      </td>
+    </tr>`).join('');
+
+  // Update articles table
+  const tb = document.querySelector('#tbl tbody');
+  tb.innerHTML = data.articles.map(a => `
+    <tr data-id="${a.id}" class="${a.disponible ? '' : 'dim'}">
+      <td>${escape(a.categorie_nom)}</td>
+      <td><input value="${escape(a.nom)}" data-f="nom"></td>
+      <td><input type="number" value="${a.prix}" data-f="prix" style="width:90px"></td>
+      <td><input value="${escape(a.description ?? '')}" data-f="description" style="width:100%"></td>
+      <td><input type="checkbox" ${a.disponible ? 'checked' : ''} data-f="disponible"></td>
+      <td><input type="number" value="${a.ordre}" data-f="ordre" style="width:60px"></td>
+      <td>
+        <button class="btn small" data-act="save">💾</button>
+        <button class="btn small secondary" data-act="del">✕</button>
+      </td>
+    </tr>`).join('');
+}
+
+document.getElementById('fCat').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const slugInput = document.getElementById('cSlug');
+  const nomInput = document.getElementById('cNom');
+  const ordreInput = document.getElementById('cOrdre');
+  const imgInput = document.getElementById('cImg');
+
+  let image = null;
+  try {
+    if (imgInput.files[0]) {
+      const fd = new FormData();
+      fd.append('image', imgInput.files[0]);
+      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.erreur || 'Échec du téléchargement de l\'image');
+      }
+      const d = await res.json();
+      image = d.filename;
+    }
+    await api('/categories', { method: 'POST', body: JSON.stringify({
+      slug: slugInput.value, nom: nomInput.value, image, ordre: parseInt(ordreInput.value) || 99 }) });
+    slugInput.value = nomInput.value = ''; imgInput.value = ''; refresh();
+  } catch (err) {
+    alert('Erreur: ' + err.message);
+  }
+});
+
+document.getElementById('fArt').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await api('/articles', { method: 'POST', body: JSON.stringify({
+    categorie_id: parseInt(aCat.value),
+    nom: aNom.value, prix: parseInt(aPrix.value), description: aDesc.value || null }) });
+  aNom.value = aPrix.value = aDesc.value = ''; refresh();
+});
+
+document.querySelector('#tblCat').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const tr = btn.closest('tr');
+  const id = tr.dataset.id;
+  if (btn.dataset.act === 'del-cat') {
+    if (!confirm('Supprimer cette catégorie ?')) return;
+    try {
+      await api('/categories/' + id, { method: 'DELETE' });
+      refresh();
+    } catch(err) { alert(err.message); }
+  } else if (btn.dataset.act === 'save-cat') {
+    try {
+      const fields = {};
+      const nomInput = tr.querySelector('[data-f="nom"]');
+      const ordreInput = tr.querySelector('[data-f="ordre"]');
+      const fileInput = tr.querySelector('[data-f="image-file"]');
+      
+      fields.nom = nomInput.value;
+      fields.ordre = parseInt(ordreInput.value);
+      
+      if (fileInput.files[0]) {
+        const fd = new FormData();
+        fd.append('image', fileInput.files[0]);
+        const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.erreur || 'Échec du téléchargement de l\'image');
+        }
+        const d = await res.json();
+        fields.image = d.filename;
+      }
+      
+      await api('/categories/' + id, { method: 'PUT', body: JSON.stringify(fields) });
+      refresh();
+    } catch (err) {
+      alert('Erreur: ' + err.message);
+    }
+  }
+});
+
+document.querySelector('#tbl').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const tr = btn.closest('tr');
+  const id = tr.dataset.id;
+  if (btn.dataset.act === 'del') {
+    if (!confirm('Supprimer cet article ?')) return;
+    await api('/articles/' + id, { method: 'DELETE' });
+    refresh();
+  } else if (btn.dataset.act === 'save') {
+    const fields = {};
+    tr.querySelectorAll('[data-f]').forEach(i => {
+      if (i.type === 'checkbox') fields[i.dataset.f] = i.checked ? 1 : 0;
+      else if (i.type === 'number') fields[i.dataset.f] = parseInt(i.value);
+      else fields[i.dataset.f] = i.value;
+    });
+    await api('/articles/' + id, { method: 'PUT', body: JSON.stringify(fields) });
+    refresh();
+  }
+});
+
+refresh();
+</script>
+</body></html>

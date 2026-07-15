@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fast Food - Cuisine</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="cuisine-container">
+    <div class="cuisine-header">
+      <h1>Cuisine - Fast Food</h1>
+      <p>Commandes en temps réel</p>
+    </div>
+
+    <div class="cuisine-filters" id="filters">
+      <button data-f="all" class="active">Toutes <span id="cAll">0</span></button>
+      <button data-f="sur_place">🍽️ Sur place <span id="cSp">0</span></button>
+      <button data-f="emporter">🛍️ Emporter <span id="cEm">0</span></button>
+      <button data-f="logout" style="margin-left:auto">Déconnexion</button>
+    </div>
+
+    <div class="commandes-grid" id="commandesGrid"></div>
+    <div class="aucune-commande" id="aucuneCommande" style="display:none;">
+      <h2>Aucune commande en attente</h2>
+      <p>Les nouvelles commandes apparaîtront ici automatiquement</p>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/cuisine.js"></script>
+</body>
+</html>

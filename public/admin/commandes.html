@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — Commandes</title>
+<link rel="stylesheet" href="/css/admin.css">
+</head><body>
+<main>
+  <h2>Historique des commandes</h2>
+  <div class="card row">
+    <label>Depuis : <input type="date" id="since"></label>
+    <label>Limite : <input type="number" id="limit" value="100" style="width:80px"></label>
+    <button class="btn small" id="btnRefresh">Actualiser</button>
+  </div>
+  <div class="card">
+    <table id="tbl"><thead><tr><th>#</th><th>Date</th><th>Mode</th><th>Détail</th><th>Total</th><th>Statut</th></tr></thead><tbody></tbody></table>
+  </div>
+</main>
+<script type="module">
+import { renderNav, api, fmtPrix, escape } from '/js/admin.js';
+renderNav('commandes');
+
+async function load() {
+  const params = new URLSearchParams();
+  if (since.value) params.set('since', since.value + ' 00:00:00');
+  params.set('limit', limit.value || 100);
+  const data = await api('/commandes?' + params);
+  document.querySelector('#tbl tbody').innerHTML = data.map(c => `
+    <tr>
+      <td>#${String(c.id).padStart(3,'0')}</td>
+      <td>${escape(c.date)}</td>
+      <td><span class="badge ${c.mode}">${c.mode === 'emporter' ? 'Emporter' : 'Table ' + c.table}</span>${c.client ? ' ' + escape(c.client) : ''}</td>
+      <td>${c.items.map(i => escape(i.quantite + '× ' + i.nom)).join(', ')}</td>
+      <td>${fmtPrix(c.total)}</td>
+      <td><span class="badge ${c.statut}">${c.statut}</span></td>
+    </tr>`).join('');
+}
+btnRefresh.addEventListener('click', load);
+load();
+</script>
+</body></html>

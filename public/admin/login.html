@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — Connexion</title>
+<link rel="stylesheet" href="/css/admin.css">
+<style>
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+  .login { background: #fff; padding: 30px; border-radius: 10px; width: 320px; box-shadow: 0 4px 14px rgba(0,0,0,.1); }
+  .login input { width: 100%; margin-bottom: 12px; padding: 10px; }
+  .login button { width: 100%; padding: 10px; }
+  .err { color: #c0392b; font-size: 13px; min-height: 18px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<form class="login" id="f">
+  <h2 style="margin-top:0">Administration</h2>
+  <div class="err" id="err"></div>
+  <input type="password" id="pw" placeholder="Mot de passe admin" autofocus>
+  <button class="btn" type="submit">Connexion</button>
+</form>
+<script>
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pw = document.getElementById('pw').value;
+  const err = document.getElementById('err');
+  err.textContent = '';
+  const res = await fetch('/api/admin/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: pw }),
+  });
+  if (res.ok) location.href = '/admin';
+  else err.textContent = 'Mot de passe invalide';
+});
+</script>
+</body></html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Fast Food - Commander</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Erreur si pas de table ni mode emporter -->
+  <div class="erreur-table" id="erreurTable" style="display:none;">
+    <img src="/img/Logo.jpeg" alt="Fast Food" style="width:100px;height:100px;border-radius:50%;margin-bottom:20px;">
+    <h1>Scannez le QR code</h1>
+    <p>Veuillez scanner le QR code sur votre table ou au comptoir pour passer commande.</p>
+  </div>
+
+  <!-- Page d'accueil après scan QR -->
+  <div class="welcome-screen" id="welcomeScreen" style="display:none;">
+    <div class="welcome-slideshow">
+      <div class="welcome-slide active" style="background-image: url('/img/hero1.jpeg')"></div>
+      <div class="welcome-slide" style="background-image: url('/img/hero2.jpeg')"></div>
+    </div>
+    <div class="welcome-overlay"></div>
+    <div class="welcome-content">
+      <img src="/img/Logo.jpeg" alt="Fast Food" class="welcome-logo">
+      <h1 class="welcome-title">Fast Food</h1>
+      <p class="welcome-tagline">Restaurant &middot; Bar &middot; Terrasse</p>
+      <p class="welcome-table" id="welcomeTableInfo"></p>
+      <button class="btn-commander" id="btnCommander" onclick="lancerCommande()">Passer commande</button>
+    </div>
+    <div class="welcome-footer">Fast Food &copy; 2024</div>
+  </div>
+
+  <!-- Formulaire nom pour mode emporter -->
+  <div class="emporter-form" id="emporterForm" style="display:none;">
+    <div class="emporter-card">
+      <img src="/img/Logo.jpeg" alt="Fast Food" style="width:90px;height:90px;border-radius:50%;margin-bottom:16px;">
+      <h2>Commande à emporter</h2>
+      <p>Entrez votre nom pour qu'on puisse vous retrouver quand votre commande sera prête.</p>
+      <div class="form-group">
+        <input type="text" id="clientNom" placeholder="Votre nom et prénom" maxlength="50" autocomplete="off">
+      </div>
+      <button class="btn-continuer" id="btnContinuer" onclick="validerNom()">Voir le menu</button>
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <div id="appClient" style="display:none;">
+    <header class="header">
+      <img src="/img/Logo.jpeg" alt="Fast Food" class="header-logo">
+      <div>
+        <h1>Fast Food</h1>
+        <div class="table-info" id="tableInfo">Table <span id="numTable"></span></div>
+      </div>
+    </header>
+
+    <nav class="categories-nav" id="categoriesNav"></nav>
+
+    <main class="menu-container" id="menuContainer"></main>
+
+    <!-- Bouton panier flottant -->
+    <button class="panier-flottant" id="panierFlottant" onclick="ouvrirPanier()">
+      <span class="panier-badge" id="panierBadge">0</span>
+      <span>Voir le panier</span>
+      <span>—</span>
+      <span id="panierMontant">0 F</span>
+    </button>
+
+    <!-- Modal panier -->
+    <div class="modal-overlay" id="modalPanier">
+      <div class="modal-panier">
+        <div class="modal-header">
+          <h2>Votre commande</h2>
+          <button class="btn-fermer" onclick="fermerPanier()">&times;</button>
+        </div>
+        <div class="panier-liste" id="panierListe"></div>
+        <div class="panier-total" id="panierTotal" style="display:none;">
+          <span>Total</span>
+          <span class="montant" id="totalMontant">0 F</span>
+        </div>
+        <button class="btn-valider" id="btnValider" onclick="validerCommande()">
+          Valider la commande
+        </button>
+      </div>
+    </div>
+
+    <!-- Confirmation -->
+    <div class="confirmation-overlay" id="confirmation">
+      <div class="confirmation-card">
+        <div class="check-icon">&#10003;</div>
+        <h2>Merci d'avoir choisi Fast Food !</h2>
+        <p>Votre commande a bien été envoyée en cuisine.</p>
+        <div class="numero-commande" id="numeroCommande">#001</div>
+        <p id="confirmDetail"></p>
+        <p class="confirm-msg">Votre commande est en cours de préparation. Installez-vous confortablement, on s'occupe de tout !</p>
+        <div class="confirm-actions">
+          <a class="btn-nouvelle-commande" id="lienSuivi" href="#">Suivre ma commande</a>
+          <button class="btn-nouvelle-commande" onclick="nouvelleCommande()">Passer une autre commande</button>
+          <button class="btn-retour-accueil" onclick="retourAccueil()">Retour à l'accueil</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/client.js?v=4"></script>
+</body>
+</html>

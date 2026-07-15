@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin</title>
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<main>
+  <h2>Tableau de bord</h2>
+  <div class="grid-stats" id="stats"></div>
+  <div class="card" style="margin-top:20px">
+    <h3>Commandes actives</h3>
+    <table id="tbl"><thead><tr><th>#</th><th>Heure</th><th>Attente</th><th>Mode</th><th>Détail</th><th>Total</th><th>Statut</th></tr></thead><tbody></tbody></table>
+  </div>
+</main>
+<script type="module">
+import { renderNav, api, fmtPrix, escape } from '/js/admin.js';
+renderNav('');
+
+function delta(current, prev) {
+  if (!prev) return '<span class="delta neutral">pas d\'historique</span>';
+  const pct = Math.round((current - prev) / prev * 100);
+  const sign = pct >= 0 ? '+' : '';
+  const cls = pct > 0 ? 'up' : pct < 0 ? 'down' : 'neutral';
+  const arrow = pct > 0 ? '▲' : pct < 0 ? '▼' : '—';
+  return `<span class="delta ${cls}">${arrow} ${sign}${pct}% vs hier</span>`;
+}
+
+function elapsed(dateStr) {
+  const diff = Math.floor((Date.now() - new Date(dateStr)) / 60000);
+  if (diff < 1) return '<span class="elapsed">à l\'instant</span>';
+  const cls = diff >= 20 ? 'late' : diff >= 10 ? 'warn' : '';
+  return `<span class="elapsed ${cls}">${diff} min</span>`;
+}
+
+async function refresh() {
+  const [s, cmds] = await Promise.all([api('/stats'), fetch('/api/commandes').then(r => r.json())]);
+  const panier = s.total.n > 0 ? s.total.ca / s.total.n : 0;
+  const prevCa = s.prevTotal?.ca ?? 0;
+  const prevN = s.prevTotal?.n ?? 0;
+
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-box">
+      <div class="n">${fmtPrix(s.total.ca)}</div>
+      <div class="l">CA aujourd'hui</div>
+      ${delta(s.total.ca, prevCa)}
+    </div>
+    <div class="stat-box">
+      <div class="n">${s.total.n}</div>
+      <div class="l">Commandes aujourd'hui</div>
+      ${delta(s.total.n, prevN)}
+    </div>
+    <div class="stat-box">
+      <div class="n">${fmtPrix(panier)}</div>
+      <div class="l">Panier moyen</div>
+    </div>
+    <div class="stat-box">
+      <div class="n">${cmds.length}</div>
+      <div class="l">Actives en ce moment</div>
+    </div>
+  `;
+
+  const tb = document.querySelector('#tbl tbody');
+  tb.innerHTML = cmds.map(c => `
+    <tr>
+      <td>#${String(c.id).padStart(3,'0')}</td>
+      <td>${escape(c.date)}</td>
+      <td>${elapsed(c.date)}</td>
+      <td><span class="badge ${c.mode}">${c.mode === 'emporter' ? 'Emporter' : 'Table ' + c.table}</span></td>
+      <td>${c.items.map(i => escape(i.quantite + '× ' + i.nom)).join(', ')}${c.client ? ' — ' + escape(c.client) : ''}</td>
+      <td>${fmtPrix(c.total)}</td>
+      <td><span class="badge ${c.statut}">${c.statut}</span></td>
+    </tr>`).join('');
+}
+refresh();
+setInterval(refresh, 10000);
+</script>
+</body></html>
